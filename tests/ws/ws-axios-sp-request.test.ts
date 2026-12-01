@@ -159,6 +159,26 @@ describe(
         },
       },
       {
+        // 16 characters, 17 bytes in UTF-8: a length in characters cut the body short, and the server refused it
+        name: 'request with non-ASCII data, its Content-Length in bytes',
+        input: {
+          axios: createMockAxiosForWS({ data: 'response' }),
+          wsResolve: 'example.com',
+          wsUrl: 'http://example.com/api',
+          method: 'POST',
+          dataObject: { name: 'único' },
+        },
+        expected: {
+          result: okResult,
+          request: {
+            method: 'POST',
+            url: 'http://example.com/api',
+            data: '{"name":"único"}',
+            headers: { 'Content-Length': 17, 'Content-Type': 'application/json' },
+          },
+        },
+      },
+      {
         name: 'https URL with wsResolve 4 parts port 443',
         input: {
           axios: createMockAxiosForWS({ data: 'response' }),

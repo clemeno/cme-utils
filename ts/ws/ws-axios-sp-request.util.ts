@@ -137,7 +137,9 @@ export async function WS_AXIOS_SP_REQUEST<AxiosStatic = any, NodeHttps = any, Ax
   const bDataObject = IS_SET(dataObject)
 
   const dataString = bDataObject ? JSON.stringify(_.dataObject) : TO_STRING(_.dataString)
-  const dataStringLength = dataString.length
+  // in bytes: a non-ASCII character takes 2 to 4 bytes in UTF-8, and a length in characters cut such a body short (Node's
+  // HTTP server answered 400)
+  const dataStringLength = new TextEncoder().encode(dataString).length
   const bSataString = 0 < dataStringLength
 
   const contentType = _.contentType ?? (bDataObject ? 'application/json' : 'application/x-www-form-urlencoded')
