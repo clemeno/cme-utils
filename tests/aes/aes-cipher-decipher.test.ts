@@ -32,6 +32,22 @@ describe(
             expect(decryptedString).toBe(input)
           }
         )
+
+        const bytesTestCases: Array<{ name: string, bytesOf: (buffer: Buffer) => unknown }> = [
+          { name: 'a Uint8Array', bytesOf: buffer => new Uint8Array(buffer) },
+          { name: 'an array of bytes', bytesOf: buffer => [...buffer] },
+          { name: 'a view inside a larger buffer', bytesOf: buffer => Buffer.concat([randomBytes(5), buffer, randomBytes(5)]).subarray(5, 5 + buffer.length) },
+        ]
+
+        it.each(bytesTestCases)(
+          'should decrypt $name',
+          ({ bytesOf }) => {
+            const keyBuffer = randomBytes(16)
+            const cipheredBuffer = bytesOf(CIPHER_AES_GCM_TO_BUFFER({ Buffer, createCipheriv, randomBytes, plainString: 'Hello, é!', keyBuffer }))
+
+            expect(DECIPHER_AES_GCM_TO_UTF8<any>({ Buffer, createDecipheriv, cipheredBuffer, keyBuffer })).toBe('Hello, é!')
+          }
+        )
       }
     )
   }

@@ -1,3 +1,4 @@
+import { FROM_ANY_TO_BUFFER } from '../convert/from-any-to-buffer.util.js'
 import { TO_STRING } from '../convert/to-string.util.js'
 
 /**
@@ -26,24 +27,25 @@ export function DECIPHER_AES_GCM_TO_UTF8<Buffer = any, TypeofBuffer = any, Typeo
   cipheredBuffer: Buffer
   keyBuffer: Buffer
 }): string {
-  // ? cipheredByteList = [ ...iv (head: 12 bytes), ...ciphertext PAYLOAD (body: dynamic), ...tag (tail: 16 bytes) ]
-  const cipheredByteList: number[] = Array.from(_.cipheredBuffer as any)
+  // ? cipheredBuffer = [ ...iv (head: 12 bytes), ...ciphertext PAYLOAD (body: dynamic), ...tag (tail: 16 bytes) ]
+  // views on the given bytes, without a copy
+  const cipheredBuffer: any = FROM_ANY_TO_BUFFER({ from: _.cipheredBuffer, Buffer: _.Buffer })
 
   const authTagLength = 16
 
   // ? iv: Initialization Vector (first 12 bytes)
-  const cipheredIvBuffer = (_.Buffer as any).from(cipheredByteList.slice(0, 12))
+  const cipheredIvBuffer = cipheredBuffer.subarray(0, 12)
   // * createDecipheriv
   const decipher = (_.createDecipheriv as any)('aes-128-gcm', _.keyBuffer, cipheredIvBuffer, { authTagLength })
 
   // ? tag: Authentication Tag (last 16 bytes)
   // * decipher.setAuthTag
-  decipher.setAuthTag((_.Buffer as any).from(cipheredByteList.slice(-authTagLength)))
+  decipher.setAuthTag(cipheredBuffer.subarray(-authTagLength))
 
   // ? ciphertext: Encrypted Data PAYLOAD (dynamic bytes)
-  const cipheredPayloadHex = (_.Buffer as any).from(cipheredByteList.slice(12, -authTagLength)).toString('hex')
+  const cipheredPayload = cipheredBuffer.subarray(12, -authTagLength)
   // * decipher.update
-  const deciphered = decipher.update(cipheredPayloadHex, 'hex', 'utf8')
+  const deciphered = decipher.update(cipheredPayload, undefined, 'utf8')
 
   // * decipher.final
   // ? don't forget to finalize and return the deciphered text concatenated with the final deciphered part
