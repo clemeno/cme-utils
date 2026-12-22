@@ -13,6 +13,8 @@ describe(
       { name: 'path in static folder → basename on cloudfront', s: '/static/image.png', expected: 'https://cdn.example.com/image.png' },
       { name: 'url → last path segment on cloudfront', s: 'https://example.com/path/to/file.jpg', expected: 'https://cdn.example.com/file.jpg' },
       { name: 'url without filename → empty string', s: 'https://example.com/path/', expected: '' },
+      { name: 'path climbing out with .. → basename on cloudfront', s: '../../a.png', expected: 'https://cdn.example.com/a.png' },
+      { name: 'parent folder → empty string', s: '..', expected: '' },
       { name: 'plain filename → cloudfront file', s: 'plainfile.doc', expected: 'https://cdn.example.com/plainfile.doc' },
     ]
 

@@ -11,6 +11,8 @@ describe(
       { name: 'should return false for domain without protocol "example.com"', input: 'example.com', expected: false },
       { name: 'should return false for ftp URL "ftp://example.com"', input: 'ftp://example.com', expected: false },
       { name: 'should return false for random string "hello"', input: 'hello', expected: false },
+      { name: 'should return false for a scheme without a host "https://"', input: 'https://', expected: false },
+      { name: 'should return false for slashes without a host "//"', input: '//', expected: false },
       { name: 'should return false for empty string', input: '', expected: false },
     ]
 

@@ -1,5 +1,6 @@
 import { GET_CLOUDFRONT_LINK_PATH } from './get-cloudfront-link-path.util.js'
 import { GET_FILE_NAME_AND_KIND_FROM_ANY_STRING } from './get-file-name-and-kind-from-any-string.util.js'
+import { IS_A_STRING_AND_NOT_EMPTY } from './is-a-string-and-not-empty.util.js'
 
 /**
  * Converts any string (uuid, upload path, static path, url or file name) into the static link of its file.
@@ -9,7 +10,7 @@ import { GET_FILE_NAME_AND_KIND_FROM_ANY_STRING } from './get-file-name-and-kind
  * @param _.s - The string to convert: a uuid, a path, a url or a file name
  * @param _.fileUploadFolder - The upload folder
  * @param _.publicStaticImageFolder - The public static image folder
- * @returns The static link of the file, or '' (empty string) when `s` is a url without a file name
+ * @returns The static link of the file, always directly in the static folder, or '' (empty string) when `s` holds no file name
  * @example
  * ```typescript
  * const basename = (s: string): string => s.slice(s.lastIndexOf('/') + 1)
@@ -27,8 +28,8 @@ export function GET_UPLOADED_FILE_LINK_FROM_ANY_STRING<TypeofBasename extends (s
   fileUploadFolder: string
   publicStaticImageFolder: string
 }): string {
-  const { kind, filename } = GET_FILE_NAME_AND_KIND_FROM_ANY_STRING(_)
+  const { filename } = GET_FILE_NAME_AND_KIND_FROM_ANY_STRING(_)
 
-  // a link already in the static folder stays as given
-  return (kind === 'static') ? _.s : ((kind === 'url-without-file') ? '' : GET_CLOUDFRONT_LINK_PATH({ filename, publicStaticImageFolder: _.publicStaticImageFolder }))
+  // rebuilt even for a link that names the static folder: https://other.com/static/a.png would leave the site
+  return IS_A_STRING_AND_NOT_EMPTY(filename) ? GET_CLOUDFRONT_LINK_PATH({ filename, publicStaticImageFolder: _.publicStaticImageFolder }) : ''
 }

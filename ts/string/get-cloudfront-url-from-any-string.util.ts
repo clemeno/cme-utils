@@ -1,5 +1,6 @@
 import { GET_CLOUDFRONT_URL_FILE } from './get-cloudfront-url-file.util.js'
 import { GET_FILE_NAME_AND_KIND_FROM_ANY_STRING } from './get-file-name-and-kind-from-any-string.util.js'
+import { IS_A_STRING_AND_NOT_EMPTY } from './is-a-string-and-not-empty.util.js'
 
 /**
  * Converts any string (uuid, upload path, static path, url or file name) into the CloudFront url of its file.
@@ -10,7 +11,7 @@ import { GET_FILE_NAME_AND_KIND_FROM_ANY_STRING } from './get-file-name-and-kind
  * @param _.cloudfrontUri - The CloudFront root uri
  * @param _.fileUploadFolder - The upload folder
  * @param _.publicStaticImageFolder - The public static image folder
- * @returns The CloudFront url of the file, or '' (empty string) when `s` is a url without a file name
+ * @returns The CloudFront url of the file, or '' (empty string) when `s` holds no file name
  * @example
  * ```typescript
  * const basename = (s: string): string => s.slice(s.lastIndexOf('/') + 1)
@@ -29,7 +30,7 @@ export function GET_CLOUDFRONT_URL_FROM_ANY_STRING<TypeofBasename extends (s: st
   fileUploadFolder: string
   publicStaticImageFolder: string
 }): string {
-  const { kind, filename } = GET_FILE_NAME_AND_KIND_FROM_ANY_STRING(_)
+  const { filename } = GET_FILE_NAME_AND_KIND_FROM_ANY_STRING(_)
 
-  return (kind === 'url-without-file') ? '' : GET_CLOUDFRONT_URL_FILE({ filename, cloudfrontUri: _.cloudfrontUri })
+  return IS_A_STRING_AND_NOT_EMPTY(filename) ? GET_CLOUDFRONT_URL_FILE({ filename, cloudfrontUri: _.cloudfrontUri }) : ''
 }

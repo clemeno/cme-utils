@@ -19,6 +19,11 @@ describe(
       { name: 'url → its last path segment', s: 'https://example.com/path/to/file.jpg', expected: { kind: 'url', filename: 'file.jpg' } },
       { name: 'url without filename → no file', s: 'https://example.com/path/', expected: { kind: 'url-without-file', filename: '' } },
       { name: 'plain filename → itself', s: 'file.png', expected: { kind: 'name', filename: 'file.png' } },
+      { name: 'path in neither folder → its basename', s: '../../etc/passwd', expected: { kind: 'name', filename: 'passwd' } },
+      { name: 'path with backslashes → its basename', s: '..\\..\\a.png', expected: { kind: 'name', filename: 'a.png' } },
+      { name: 'parent folder → an empty name', s: '..', expected: { kind: 'name', filename: '' } },
+      { name: 'upload path ending with .. → an empty name', s: '/uploads/..', expected: { kind: 'upload', filename: '' } },
+      { name: 'protocol-relative url → its last path segment', s: '//cdn.example.com/a.png', expected: { kind: 'url', filename: 'a.png' } },
       { name: 'empty string → an empty name', s: '', expected: { kind: 'name', filename: '' } },
     ]
 

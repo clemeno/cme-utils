@@ -11,7 +11,8 @@ import { IS_A_URL } from './is-a-url.util.js'
  * - 'static': `s` holds the public static image folder; the file name is its basename
  * - 'url': `s` is a url; the file name is the last segment of its path
  * - 'url-without-file': `s` is a url whose path ends with /; the file name is '' (empty string)
- * - 'name': anything else; `s` is the file name
+ * - 'name': anything else; the file name is its basename
+ * The file name never holds a folder, so it is safe to append to one: `../../a.png` gives a.png, and `..` gives '' (empty string)
  * @param _ - The object parameter
  * @param _.basename - The basename function, for example `basename` of 'node:path'
  * @param _.s - The string to classify: a uuid, a path, a url or a file name
@@ -28,6 +29,7 @@ import { IS_A_URL } from './is-a-url.util.js'
  * GET_FILE_NAME_AND_KIND_FROM_ANY_STRING({ ...opts, s: 'https://x.com/a.png' }) // returns { kind: 'url', filename: 'a.png' }
  * GET_FILE_NAME_AND_KIND_FROM_ANY_STRING({ ...opts, s: 'https://x.com/' }) // returns { kind: 'url-without-file', filename: '' }
  * GET_FILE_NAME_AND_KIND_FROM_ANY_STRING({ ...opts, s: 'a.png' }) // returns { kind: 'name', filename: 'a.png' }
+ * GET_FILE_NAME_AND_KIND_FROM_ANY_STRING({ ...opts, s: '../../a.png' }) // returns { kind: 'name', filename: 'a.png' }
  * ```
  */
 export function GET_FILE_NAME_AND_KIND_FROM_ANY_STRING (_: {
@@ -40,19 +42,26 @@ export function GET_FILE_NAME_AND_KIND_FROM_ANY_STRING (_: {
 
   const uuid = EXTRACT_UUID_FROM_STRING(s)
 
+  /* Gives the last segment of a path, with / or \ between them; . and .. are folders, not files */
+  function fileNameOf (path: string): string {
+    const filename = _.basename(path.replace(/\\/g, '/'))
+
+    return ['.', '..'].includes(filename) ? '' : filename
+  }
+
   const strategyList = [
     { if: () => IS_A_STRING_AND_NOT_EMPTY(uuid), then: () => ({ kind: 'uuid' as const, filename: GET_LIGHT_PNG_NAME_FROM_UUID(uuid) }) },
-    { if: () => s.includes(_.fileUploadFolder), then: () => ({ kind: 'upload' as const, filename: _.basename(s) }) },
-    { if: () => s.includes(_.publicStaticImageFolder), then: () => ({ kind: 'static' as const, filename: _.basename(s) }) },
+    { if: () => s.includes(_.fileUploadFolder), then: () => ({ kind: 'upload' as const, filename: fileNameOf(s) }) },
+    { if: () => s.includes(_.publicStaticImageFolder), then: () => ({ kind: 'static' as const, filename: fileNameOf(s) }) },
     {
       if: () => IS_A_URL(s),
       then: () => {
-        const pathList = (new URL(s)).pathname.split('/')
+        const pathList = (new URL(s, 'https://x')).pathname.split('/')
         const filename = pathList[pathList.length - 1]
         return IS_A_STRING_AND_NOT_EMPTY(filename) ? { kind: 'url' as const, filename } : { kind: 'url-without-file' as const, filename: '' }
       },
     },
   ]
 
-  return strategyList.find(_s => _s.if())?.then() ?? { kind: 'name', filename: s }
+  return strategyList.find(_s => _s.if())?.then() ?? { kind: 'name', filename: fileNameOf(s) }
 }
