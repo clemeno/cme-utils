@@ -10,6 +10,8 @@ describe(
       { name: 'single zero byte', base64: 'AA==', expected: [0] },
       { name: 'single 0xff byte', base64: '/w==', expected: [255] },
       { name: 'three zero bytes', base64: 'AAAA', expected: [0, 0, 0] },
+      { name: 'URL alphabet', base64: '-_8', expected: [251, 255] },
+      { name: 'invalid base64 chars give empty array, as without Buffer', base64: 'SGk!', expected: [] },
       { name: 'base64 for [1, 2, 3]', base64: Buffer.from([1, 2, 3]).toString('base64'), expected: [1, 2, 3] },
     ]
 
@@ -36,8 +38,9 @@ describe(
       { name: 'single zero byte', base64: 'AA==', expected: [0] },
       { name: 'single 0xff byte', base64: '/w==', expected: [255] },
       { name: 'three zero bytes', base64: 'AAAA', expected: [0, 0, 0] },
-      // '###' contains '#' which is outside the base64 alphabet — atob throws per spec
-      { name: 'invalid base64 chars (atob throws) give empty array', base64: '###', expected: [] },
+      { name: 'URL alphabet', base64: '-_8', expected: [251, 255] },
+      // '#' is outside the base64 alphabet
+      { name: 'invalid base64 chars give empty array', base64: '###', expected: [] },
     ]
 
     it.each(testCases)(

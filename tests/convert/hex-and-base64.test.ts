@@ -128,3 +128,29 @@ describe(
     )
   }
 )
+
+describe(
+  'BASE64_TO_HEX, with Buffer and with atob',
+  () => {
+    const base64Cases: Array<{ name: string, base64: string, expected: string }> = [
+      { name: 'the URL alphabet', base64: '-_8', expected: 'fbff' },
+      { name: 'the standard alphabet', base64: '+/8=', expected: 'fbff' },
+      { name: 'missing padding', base64: 'SGk', expected: '4869' },
+      { name: 'line breaks', base64: 'SG\r\nk=\n', expected: '4869' },
+      { name: 'a character out of the alphabet', base64: 'SGk!', expected: '' },
+      { name: 'a digit left over', base64: 'SGkSG', expected: '' },
+      { name: 'padding in the middle', base64: 'SA==SA==', expected: '' },
+    ]
+    const sourceList: Array<{ name: string, Buffer: typeof Buffer | undefined }> = [
+      { name: 'Buffer', Buffer },
+      { name: 'atob', Buffer: undefined },
+    ]
+
+    it.each(sourceList.flatMap(source => base64Cases.map(base64Case => ({ ...base64Case, name: `${source.name}: ${base64Case.name}`, Buffer: source.Buffer }))))(
+      '$name → "$expected"',
+      ({ Buffer, base64, expected }) => {
+        expect(BASE64_TO_HEX({ Buffer, base64 })).toBe(expected)
+      }
+    )
+  }
+)
