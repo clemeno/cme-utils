@@ -11,14 +11,14 @@ describe(
       { name: 'should convert number to string', input: { clear: 123, hash: 'hashed_password' }, expected: true, expectedCalls: [['123', 'hashed_password']] },
       { name: 'should convert boolean true to string', input: { clear: true, hash: 'hashed_password' }, expected: true, expectedCalls: [['true', 'hashed_password']] },
       { name: 'should convert boolean false to string', input: { clear: false, hash: 'hashed_password' }, expected: true, expectedCalls: [['false', 'hashed_password']] },
-      { name: 'should handle empty string passwords', input: { clear: '', hash: 'hashed_empty' }, expected: true, expectedCalls: [['', 'hashed_empty']] },
-      { name: 'should handle null clear passwords', input: { clear: null, hash: 'hash' }, expected: true, expectedCalls: [['', 'hash']] },
-      { name: 'should handle undefined clear passwords', input: { clear: undefined, hash: 'hash' }, expected: true, expectedCalls: [['', 'hash']] },
+      { name: 'should return false for an empty password, without comparing it', input: { clear: '', hash: 'hashed_empty' }, expected: false, expectedCalls: [] },
+      { name: 'should return false for a null password, without comparing it', input: { clear: null, hash: 'hash' }, expected: false, expectedCalls: [] },
+      { name: 'should return false for an undefined password, without comparing it', input: { clear: undefined, hash: 'hash' }, expected: false, expectedCalls: [] },
       { name: 'should return a boolean', input: { clear: 'password', hash: 'hash' }, expected: true, expectedCalls: [['password', 'hash']] },
     ])(
       '$name',
       async ({ input, expected, expectedCalls }) => {
-        const mockCompareFn = createMockCompareFn({ returnValue: expected })
+        const mockCompareFn = createMockCompareFn({ returnValue: !input.hash.startsWith('hashed_') || expected })
 
         const result = await COMPARE_PASSWORD({ ...input, compareFn: mockCompareFn })
 
