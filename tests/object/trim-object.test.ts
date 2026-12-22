@@ -57,7 +57,7 @@ describe(
               f: 'keep',
             },
           },
-          array: [{}, {}, {}, {}], // Primitives become empty objects
+          array: [1, null, 3, undefined], // the rows keep their place and value
         },
       },
     ]
@@ -85,12 +85,26 @@ describe(
           array: [
             { a: 1 },
             { c: 2 },
-            {},
-            {},
+            null,
+            undefined,
           ],
         },
       },
     ]
+
+    const keptValuesTestCases: Array<{ name: string, input: unknown, expected: unknown }> = [
+      { name: 'an array of strings', input: { tags: ['red', 'blue'] }, expected: { tags: ['red', 'blue'] } },
+      { name: 'an array in an array', input: { rows: [[1, 2], [{ a: null, b: 3 }]] }, expected: { rows: [[1, 2], [{ b: 3 }]] } },
+      { name: 'a Date, also in an array', input: { at: new Date(0), days: [new Date(1)] }, expected: { at: new Date(0), days: [new Date(1)] } },
+      { name: 'a Map, a Set and bytes', input: { map: new Map([['a', null]]), set: new Set([1]), bytes: new Uint8Array([1, 2]) }, expected: { map: new Map([['a', null]]), set: new Set([1]), bytes: new Uint8Array([1, 2]) } },
+    ]
+
+    it.each(keptValuesTestCases)(
+      'should keep $name',
+      ({ input, expected }) => {
+        expect(TRIM_OBJECT({ object: input })).toStrictEqual(expected)
+      }
+    )
 
     it.each(arraysTestCases)(
       'should handle $name',

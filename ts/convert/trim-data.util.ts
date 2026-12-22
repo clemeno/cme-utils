@@ -1,16 +1,17 @@
 import { IS_SET } from '../check/is-set.util.js'
 
 /**
- * Removes `null`/`undefined` properties recursively and turns `Date` values into ISO strings.
+ * Removes `null`/`undefined` properties recursively and turns `Date` values into ISO strings; Maps, Sets and Buffers are kept as is.
  * `depth` is the number of levels to trim (an array counts as a level); below it values are returned as-is.
  * @param _ - The value and the depth
  * @param _.object - The value to trim
  * @param _.depth - The number of levels to trim, optional: all levels when missing
- * @returns The trimmed copy; `undefined` for a null or undefined input, an object left with no property, or a Date at the root
+ * @returns The trimmed copy; `undefined` for a null or undefined input, or an object left with no property
  * @example
  * ```typescript
  * TRIM_DATA({ object: { a: 1, b: null, c: undefined, d: { e: null, f: 2 } } }) // returns { a: 1, d: { f: 2 } }
  * TRIM_DATA({ object: { d: new Date(0) } }) // returns { d: '1970-01-01T00:00:00.000Z' }
+ * TRIM_DATA({ object: [new Date(0)] }) // returns ['1970-01-01T00:00:00.000Z']
  * TRIM_DATA({ object: { a: { b: null } }, depth: 1 }) // returns { a: { b: null } }
  * TRIM_DATA({ object: [{ a: 1, b: null }, null] }) // returns [{ a: 1 }, undefined]
  * TRIM_DATA({ object: { a: null } }) // returns undefined
@@ -23,36 +24,23 @@ export function TRIM_DATA (_: { object: any, depth?: number }): any {
 
   let res: any
 
-  if (IS_SET(o)) {
-    if (depth <= 0) {
-      res = o
-    } else if (Array.isArray(o)) {
-      res = o.map((row: any) => TRIM_DATA({ object: row, depth: depth - 1 }))
-    } else if ((o !== null) && (typeof o === 'object')) {
-      for (const k in o) {
-        const kOfO = k as keyof typeof o
+  if (o instanceof Date) {
+    res = o.toISOString()
+  } else if (Array.isArray(o) && (0 < depth)) {
+    res = o.map((row: any) => TRIM_DATA({ object: row, depth: depth - 1 }))
+  } else if ((Object.prototype.toString.call(o) === '[object Object]') && (0 < depth)) {
+    for (const k in o) {
+      if (IS_SET(o[k])) {
+        res ??= {}
 
-        if (IS_SET(o[kOfO])) {
-          if (!IS_SET(res)) {
-            res = {}
-          }
-
-          res[k] = o[kOfO]
-
-          if (Array.isArray(res[k])) {
-            res[k] = res[k].map((row: any) => TRIM_DATA({ object: row, depth: depth - 1 }))
-          } else if (typeof res[k] === 'object') {
-            if (res[k] instanceof Date) {
-              res[k] = res[k].toISOString()
-            } else {
-              res[k] = TRIM_DATA({ object: res[k], depth: depth - 1 })
-            }
-          }
-        }
+        // an array property is no level of its own: its rows are one level down, as a nested object is
+        res[k] = Array.isArray(o[k])
+          ? o[k].map((row: any) => TRIM_DATA({ object: row, depth: depth - 1 }))
+          : TRIM_DATA({ object: o[k], depth: depth - 1 })
       }
-    } else {
-      res = o
     }
+  } else if (IS_SET(o)) {
+    res = o
   }
 
   return res

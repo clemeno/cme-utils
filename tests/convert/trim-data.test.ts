@@ -19,6 +19,9 @@ describe(
       { name: 'maps array elements through TRIM_DATA', input: { object: [1, null, 2] }, expected: [1, undefined, 2] },
       { name: 'trims objects inside arrays', input: { object: [{ a: 1, b: null }, { a: 2, b: 3 }] }, expected: [{ a: 1 }, { a: 2, b: 3 }] },
       { name: 'converts Date values to ISO strings', input: { object: { d: new Date('2023-06-15T12:00:00.000Z') } }, expected: { d: '2023-06-15T12:00:00.000Z' } },
+      { name: 'converts the Date values of an array to ISO strings', input: { object: { days: [new Date(0), 'x'] } }, expected: { days: ['1970-01-01T00:00:00.000Z', 'x'] } },
+      { name: 'converts a Date at the root to an ISO string', input: { object: new Date(0) }, expected: '1970-01-01T00:00:00.000Z' },
+      { name: 'keeps a Map and bytes as-is', input: { object: { map: new Map([['a', null]]), bytes: new Uint8Array([1, 2]) } }, expected: { map: new Map([['a', null]]), bytes: new Uint8Array([1, 2]) } },
       { name: 'keeps all fields when none are null', input: { object: { a: 1, b: 'x', c: false } }, expected: { a: 1, b: 'x', c: false } },
       // exercises the Array.isArray(res[k]) branch (object whose value IS an array)
       { name: 'trims arrays nested inside an object property', input: { object: { items: [1, null, 2], name: 'test' } }, expected: { items: [1, undefined, 2], name: 'test' } },
