@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { FROM_PHP_UNSERIALIZE } from '../../ts/convert/php-serialize.util.js'
-import { TO_PHP_SERIALIZE } from '../../ts/convert/php-serialize.util.js'
-import { TO_UTF8_DECODED } from '../../ts/convert/php-serialize.util.js'
+import { FROM_PHP_UNSERIALIZE, TO_PHP_SERIALIZE, TO_UTF8_DECODED } from '../../ts/convert/php-serialize.util.js'
 
 describe(
   'TO_PHP_SERIALIZE',
@@ -17,6 +15,14 @@ describe(
       { name: 'ascii string', input: 'hello', expected: 's:5:"hello";' },
       { name: 'empty array', input: [], expected: 'a:0:{}' },
       { name: 'indexed array', input: [1, 'two'], expected: 'a:2:{i:0;i:1;i:1;s:3:"two";}' },
+      { name: 'array with a null, which keeps its place', input: [1, null, 3], expected: 'a:3:{i:0;i:1;i:1;N;i:2;i:3;}' },
+      { name: 'object with undefined and function values, which are omitted', input: { a: undefined, b: () => 1, c: 1 }, expected: 'a:1:{s:1:"c";i:1;}' },
+      { name: 'object with integer-like keys: 007 stays a string', input: { 7: 'a', '007': 'b' }, expected: 'a:2:{i:7;s:1:"a";s:3:"007";s:1:"b";}' },
+      { name: 'object with an integer key too large to be exact', input: { '9007199254740993': 1 }, expected: 'a:1:{s:16:"9007199254740993";i:1;}' },
+      { name: 'Infinity', input: Infinity, expected: 'd:INF;' },
+      { name: '-Infinity', input: -Infinity, expected: 'd:-INF;' },
+      { name: 'NaN', input: NaN, expected: 'd:NAN;' },
+      { name: 'integer past 64 bits, a PHP float', input: 1e21, expected: 'd:1e+21;' },
       { name: 'plain object', input: { a: 1, b: 'x' }, expected: 'a:2:{s:1:"a";i:1;s:1:"b";s:1:"x";}' },
       // eslint-disable-next-line no-new-wrappers
       { name: 'boxed boolean', input: new Boolean(true), expected: 'b:1;' },
@@ -54,6 +60,8 @@ describe(
       { name: 'string with 3-byte UTF-8 char', input: 's:3:"€";', expected: '€' },
       { name: 'string with 4-byte UTF-8 char (surrogate pair)', input: 's:6:"a😀b";', expected: 'a😀b' },
       { name: 'indexed array', input: 'a:2:{i:0;i:1;i:1;s:3:"two";}', expected: { 0: 1, 1: 'two' } },
+      { name: 'infinite float', input: 'd:INF;', expected: Infinity },
+      { name: 'negative infinite float', input: 'd:-INF;', expected: -Infinity },
       { name: 'object with string key', input: 'a:1:{s:3:"foo";i:42;}', expected: { foo: 42 } },
       { name: 'nested array', input: 'a:1:{i:0;a:2:{i:0;i:1;i:1;i:2;}}', expected: { 0: { 0: 1, 1: 2 } } },
       { name: 'non-ASCII string inside array keeps the next entry offset right', input: 'a:2:{i:0;s:5:"café";i:1;i:2;}', expected: { 0: 'café', 1: 2 } },
@@ -63,6 +71,23 @@ describe(
       '$name',
       ({ input, expected }) => {
         expect(FROM_PHP_UNSERIALIZE(input)).toEqual(expected)
+      }
+    )
+
+    it(
+      'reads a __proto__ key as plain data',
+      () => {
+        const result = FROM_PHP_UNSERIALIZE('a:1:{s:9:"__proto__";a:1:{s:5:"admin";b:1;}}') as Record<string, unknown>
+
+        expect(Object.keys(result)).toEqual(['__proto__'])
+        expect(result['admin']).toBeUndefined()
+      }
+    )
+
+    it(
+      'reads NAN as NaN',
+      () => {
+        expect(FROM_PHP_UNSERIALIZE('d:NAN;')).toBeNaN()
       }
     )
 
