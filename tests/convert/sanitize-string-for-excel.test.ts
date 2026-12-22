@@ -18,7 +18,10 @@ describe(
       { name: '"Line1\\n\\tLine2" (newline/tab)', input: 'Line1\n\tLine2', expected: 'Line1 Line2' },
       { name: '"Multiple   spaces   here"', input: 'Multiple   spaces   here', expected: 'Multiple spaces here' },
       { name: '""', input: '', expected: '' },
-      { name: '"@#$%^&*()"', input: '@#$%^&*()', expected: '@()' },
+      { name: '"@#$%^&*()"', input: '@#$%^&*()', expected: '\'@()' },
+      { name: '"-cmd|\'/C calc\'!A0" (formula)', input: '-cmd|\'/C calc\'!A0', expected: '\'-cmd|\'/C calc\'!A0' },
+      { name: '"=@SUM(A1)" (formula behind a dropped character)', input: '=@SUM(A1)', expected: '\'@SUM(A1)' },
+      { name: '"-12.5" (negative number)', input: '-12.5', expected: '-12.5' },
       { name: '"©®™±×÷"', input: '©®™±×÷', expected: 'TM' },
     ]
 
