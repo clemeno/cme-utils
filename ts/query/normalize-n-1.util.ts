@@ -4,7 +4,7 @@ import { TO_STRING } from '../convert/to-string.util.js'
 import type { numeric } from '../numeric.js'
 
 /**
- * Normalizes a numeric value within specified bounds (inclusive).
+ * Normalizes a numeric value to an integer within specified bounds (inclusive); decimals are cut.
  * Useful for pagination, limits, and other bounded numeric inputs.
  * @param _ - Normalization options
  * @param _.n - The value to normalize (defaults to 1)
@@ -17,6 +17,7 @@ import type { numeric } from '../numeric.js'
  * NORMALIZE_N_1({ n: 5, min: 1, max: 10 }) // returns '5'
  * // above max: clamped
  * NORMALIZE_N_1({ n: 15, min: 1, max: 10 }) // returns '10'
+ * NORMALIZE_N_1({ n: '1.25', min: 1, max: 10 }) // returns '1'
  * NORMALIZE_N_1({ n: 'invalid', min: 1, max: 10, def: 5 }) // returns '5'
  * ```
  */
@@ -27,5 +28,5 @@ export function NORMALIZE_N_1 (_: { n?: numeric, min?: numeric, max?: numeric, d
   const def = TO_STRING(_.def ?? 1)
 
   // Clamp value between min and max, return default if invalid
-  return IS_NUMERIC(n) ? TO_STRING(Math.max(min, Math.min(n, max))) : def
+  return IS_NUMERIC(n) ? TO_STRING(Math.max(min, Math.min(Math.trunc(n), max))) : def
 }

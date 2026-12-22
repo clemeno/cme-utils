@@ -9,6 +9,8 @@ describe(
       { name: 'above max → clamped to max', params: { n: 15, min: 1, max: 10, def: 1 }, expected: '10' },
       { name: 'below min → clamped to min', params: { n: -5, min: 0, max: 10, def: 1 }, expected: '0' },
       { name: 'invalid n → returns default', params: { n: 'invalid', min: 1, max: 10, def: 5 }, expected: '5' },
+      { name: 'decimals → cut', params: { n: '2.75', min: 1, max: 10 }, expected: '2' },
+      { name: 'decimals below min → clamped to min', params: { n: 0.5, min: 1, max: 10 }, expected: '1' },
       { name: 'n equals min', params: { n: 1, min: 1, max: 10, def: 1 }, expected: '1' },
       { name: 'n equals max', params: { n: 10, min: 1, max: 10, def: 1 }, expected: '10' },
       { name: 'string numeric n and bounds are handled', params: { n: '7', min: '1', max: '10' }, expected: '7' },

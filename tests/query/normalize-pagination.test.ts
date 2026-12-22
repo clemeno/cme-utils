@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'bun:test'
 import { NORMALIZE_PAGINATION } from '../../ts/query/normalize-pagination.util.js'
-import type { numeric } from '../../ts/numeric.js'
 
 describe(
   'NORMALIZE_PAGINATION',
   () => {
     const testCases: Array<{
       name: string
-      input: { page: numeric, perPage: numeric, filteredCount: numeric }
+      input: Parameters<typeof NORMALIZE_PAGINATION>[0]
       expected: { normalizedPage: string, normalizedPerPage: string, normalizedPages: string, normalizedOffset: string, normalizedLimit: string }
     }> = [
       { name: 'page 1 of 10, 100 items', input: { page: '1', perPage: '10', filteredCount: '100' }, expected: { normalizedPage: '1', normalizedPerPage: '10', normalizedPages: '10', normalizedOffset: '0', normalizedLimit: '10' } },
@@ -18,6 +17,9 @@ describe(
       { name: 'page 0 → raised to 1', input: { page: '0', perPage: '10', filteredCount: '25' }, expected: { normalizedPage: '1', normalizedPerPage: '10', normalizedPages: '3', normalizedOffset: '0', normalizedLimit: '10' } },
       { name: 'negative page → raised to 1', input: { page: '-3', perPage: '10', filteredCount: '25' }, expected: { normalizedPage: '1', normalizedPerPage: '10', normalizedPages: '3', normalizedOffset: '0', normalizedLimit: '10' } },
       { name: 'perPage 0 → raised to 1', input: { page: '2', perPage: '0', filteredCount: '25' }, expected: { normalizedPage: '2', normalizedPerPage: '1', normalizedPages: '25', normalizedOffset: '1', normalizedLimit: '1' } },
+      { name: 'decimals → cut, so the offset stays an integer', input: { page: '2.25', perPage: '10.9', filteredCount: '100' }, expected: { normalizedPage: '2', normalizedPerPage: '10', normalizedPages: '10', normalizedOffset: '10', normalizedLimit: '10' } },
+      { name: 'perPage above maxPerPage → lowered to it', input: { page: '2', perPage: '999999999', filteredCount: '250', maxPerPage: 100 }, expected: { normalizedPage: '2', normalizedPerPage: '100', normalizedPages: '3', normalizedOffset: '100', normalizedLimit: '100' } },
+      { name: 'perPage below maxPerPage → kept', input: { page: '1', perPage: '10', filteredCount: '25', maxPerPage: 100 }, expected: { normalizedPage: '1', normalizedPerPage: '10', normalizedPages: '3', normalizedOffset: '0', normalizedLimit: '10' } },
       { name: 'non-numeric page and perPage → 1', input: { page: 'abc', perPage: 'x', filteredCount: '25' }, expected: { normalizedPage: '1', normalizedPerPage: '1', normalizedPages: '25', normalizedOffset: '0', normalizedLimit: '1' } },
     ]
 
