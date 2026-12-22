@@ -1,6 +1,7 @@
 import type { AppExceptionResult } from '../app-exception-result.js'
 import { GET_EXCEPTION_RESULT_OF } from '../async/get-exception-result-of.util.js'
 import { IS_A_STRING_AND_NOT_EMPTY } from '../string/is-a-string-and-not-empty.util.js'
+import { IS_ON } from '../check/is-on.util.js'
 import { IS_SET } from '../check/is-set.util.js'
 import { TO_STRING } from '../convert/to-string.util.js'
 import type { numeric } from '../numeric.js'
@@ -8,7 +9,7 @@ import type { numeric } from '../numeric.js'
 /**
  * Emulates a curl request to an HTTP WebSevice using Axios
  * * provide axios -> import axios from 'axios'
- * * provide https -> import https from 'node:https' (optional, Node and bun only: its Agent skips the certificate check of an "https:" URL)
+ * * provide https -> import https from 'node:https' (optional, Node and bun only: its Agent skips the certificate check of an "https:" URL, unless `bCheckCertificate` is on)
  * * axios: AxiosStatic
  * * type AE = AxiosError
  * * type AR = AxiosResponse
@@ -18,7 +19,8 @@ import type { numeric } from '../numeric.js'
  * In a browser, which refuses to set the `Host` and `Content-Length` headers, `wsResolve` only changes the target host, and the browser checks the certificate.
  * @param _ - The parameter object
  * @param _.axios - The `axios` instance, whose `request` sends the request
- * @param _.https - The `node:https` module (Node and bun), optional: for an `https:` URL, its `Agent` skips the certificate check; without it, the runtime checks the certificate
+ * @param _.https - The `node:https` module (Node and bun), optional: for an `https:` URL, its `Agent` skips the certificate check, unless `bCheckCertificate` is on; without it, the runtime checks the certificate
+ * @param _.bCheckCertificate - Keep the certificate check on with `https` (off by default): with `wsResolve`, the certificate must be the one of the spoofed host
  * @param _.wsResolve - The resolve rule, or an empty string for none
  * @param _.method - The HTTP method, `'POST'` by default
  * @param _.wsUrl - The URL of the WebService
@@ -42,6 +44,7 @@ import type { numeric } from '../numeric.js'
 export async function WS_AXIOS_SP_REQUEST<AxiosStatic = any, NodeHttps = any, AxiosResult = any, AxiosError = any> (_: {
   axios: AxiosStatic
   https?: NodeHttps
+  bCheckCertificate?: boolean
   wsResolve: string
   method?: string
   wsUrl: string
@@ -163,10 +166,11 @@ export async function WS_AXIOS_SP_REQUEST<AxiosStatic = any, NodeHttps = any, Ax
   // a browser has no node:https: it sends the request with its own certificate check
   if (bUrlHttps && IS_SET(_.https)) {
     // ? https.AgentOptions
-    const agentConfig: Record<string, unknown> = { rejectUnauthorized: false }
+    const agentConfig: Record<string, unknown> = { rejectUnauthorized: IS_ON(_.bCheckCertificate) }
 
     if (bWsResolve) {
-      agentConfig.servername = envWsResolveSpoofHost
+      // a TLS server name has no port
+      agentConfig.servername = envWsResolveSpoofHostname
     }
 
     axiosConfig.httpsAgent = new (_.https as any).Agent(agentConfig)

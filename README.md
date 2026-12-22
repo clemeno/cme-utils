@@ -156,7 +156,7 @@ The library is organized into the following categories:
 - **string**: String manipulations (e.g., `STRING_UCF`, `EXTRACT_UUID_FROM_STRING`)
 - **time**: Date/time utilities (e.g., `NOW`, `FROM_ISO_TO_LOCAL_DT`)
 - **uuid**: UUID operations (e.g., `UUID_V4`, `UUID_V7`)
-- **ws**: WebSocket helpers (e.g., `WS_AXIOS_SP_REQUEST`)
+- **ws**: Web service helpers (e.g., `WS_AXIOS_SP_REQUEST`)
 
 For full API details, see the [source code](https://github.com/clemeno/cme-utils/tree/main/ts) or generated type definitions.
 
