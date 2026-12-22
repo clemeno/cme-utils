@@ -52,9 +52,9 @@ describe(
           { label: 'a', value: 3 },
         ],
         expected: [
-          { label: 'b', value: 1 },
           { label: 1, value: 2 },
           { label: 'a', value: 3 },
+          { label: 'b', value: 1 },
         ],
       },
       {

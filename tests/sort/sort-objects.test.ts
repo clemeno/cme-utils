@@ -4,6 +4,8 @@ import { SORT_OBJECTS } from '../../ts/sort/sort-objects.util.js'
 describe(
   'SORT_OBJECTS',
   () => {
+    // one instance: bun finds two invalid dates unequal
+    const invalidDate = new Date(NaN)
     const sortingTestCases: Array<{ name: string, options: Parameters<typeof SORT_OBJECTS>[0], items: unknown[], expected: unknown[] }> = [
       {
         name: 'ascending order by name',
@@ -119,10 +121,68 @@ describe(
           { value: null },
         ],
         expected: [
-          { value: null },
-          { value: undefined },
           { value: 'a' },
           { value: null },
+          { value: undefined },
+          { value: null },
+        ],
+      },
+      {
+        name: 'numbers, texts and empty values ascending',
+        options: { on: (x: any) => x.value },
+        items: [
+          { value: 'b' },
+          { value: undefined },
+          { value: '10' },
+          { value: NaN },
+          { value: '9a' },
+          { value: 9 },
+          { value: invalidDate },
+          { value: 'a' },
+          { value: 2n },
+          { value: null },
+        ],
+        expected: [
+          { value: 2n },
+          { value: 9 },
+          { value: '10' },
+          { value: '9a' },
+          { value: 'a' },
+          { value: 'b' },
+          { value: undefined },
+          { value: NaN },
+          { value: invalidDate },
+          { value: null },
+        ],
+      },
+      {
+        name: 'numbers, texts and empty values descending',
+        options: { on: (x: any) => x.value, order: 'desc' },
+        items: [
+          { value: 'b' },
+          { value: null },
+          { value: '10' },
+          { value: 9 },
+          { value: 'a' },
+        ],
+        expected: [
+          { value: null },
+          { value: 'b' },
+          { value: 'a' },
+          { value: '10' },
+          { value: 9 },
+        ],
+      },
+      {
+        name: 'bigints too large for a number',
+        options: { on: (x: any) => x.value },
+        items: [
+          { value: 9007199254740993n },
+          { value: 9007199254740992n },
+        ],
+        expected: [
+          { value: 9007199254740992n },
+          { value: 9007199254740993n },
         ],
       },
       {
