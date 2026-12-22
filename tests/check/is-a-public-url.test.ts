@@ -21,6 +21,17 @@ describe(
       { name: 'should handle undefined', input: undefined, expected: true },
       { name: 'should handle URLs with query parameters', input: '/public/path?query=value', expected: true },
       { name: 'should handle URLs with fragments', input: '/public/path#fragment', expected: true },
+      { name: 'should return false for a path leaving /public/ with ..', input: '/public/../users/1', expected: false },
+      { name: 'should return false for a path leaving /public/ with encoded dots', input: '/public/%2e%2e/users/1', expected: false },
+      { name: 'should return false for a path leaving /public/ with an encoded slash', input: '/public/..%2Fusers/1', expected: false },
+      { name: 'should return false for a path leaving /public/ with a backslash', input: '/public/..\\users/1', expected: false },
+      { name: 'should return false for a private path entering /public/ with ..', input: '/users/../public/1', expected: false },
+      { name: 'should return false for a private path back to the root with ..', input: '/users/..', expected: false },
+      { name: 'should return false for a query without a path', input: '?a=1', expected: false },
+      { name: 'should return true for a path that stays in /public/', input: '/public/a/../logo.png', expected: true },
+      { name: 'should return false for the public path of another host', input: '//example.com/public/a', expected: false },
+      { name: 'should return false for a path without its first slash', input: 'public/a', expected: false },
+      { name: 'should return true for the root with a query', input: '/?a=1', expected: true },
       { name: 'should return false for private with query', input: '/private/path?query=value', expected: false },
     ]
 
