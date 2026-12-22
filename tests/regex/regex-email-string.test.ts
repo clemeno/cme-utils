@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { REGEX_EMAIL_STRING } from '../../ts/regex/regex-email-string.util.js'
+import { REGEX_EMAIL } from '../../ts/regex/regex-email.util.js'
 
 describe(
   'REGEX_EMAIL_STRING',
@@ -13,6 +14,13 @@ describe(
       'should $name',
       ({ check }) => {
         check(REGEX_EMAIL_STRING)
+      }
+    )
+
+    it(
+      'should be the same pattern as REGEX_EMAIL',
+      () => {
+        expect(new RegExp(REGEX_EMAIL_STRING).source).toBe(REGEX_EMAIL.source)
       }
     )
 
@@ -38,6 +46,8 @@ describe(
       { name: 'test', email: 'test', expected: false },
       { name: 'test@.com', email: 'test@.com', expected: false },
       { name: 'test..email@example.com', email: 'test..email@example.com', expected: false },
+      { name: 'a space in place of a dot', email: 'john doe@example.com', expected: false },
+      { name: 'a domain without a dot', email: 'john@examplexcom', expected: false },
     ]
 
     it.each(invalidEmailTestCases)(

@@ -14,8 +14,7 @@ describe(
     it.each(validEmailTestCases)(
       'should match valid email address: $name',
       ({ email, expected }) => {
-        const regex = new RegExp(REGEX_EMAIL.source)
-        expect(regex.test(email)).toBe(expected)
+        expect(REGEX_EMAIL.test(email)).toBe(expected)
       }
     )
 
@@ -31,8 +30,7 @@ describe(
     it.each(invalidEmailTestCases)(
       'should not match invalid email address: $name',
       ({ email, expected }) => {
-        const regex = new RegExp(REGEX_EMAIL.source)
-        expect(regex.test(email)).toBe(expected)
+        expect(REGEX_EMAIL.test(email)).toBe(expected)
       }
     )
 
@@ -44,18 +42,19 @@ describe(
     it.each(caseSensitiveTestCases)(
       'should be case sensitive: $name',
       ({ email, expected }) => {
-        const regex = new RegExp(REGEX_EMAIL.source)
-        expect(regex.test(email)).toBe(expected)
+        expect(REGEX_EMAIL.test(email)).toBe(expected)
       }
     )
 
     const regexpTestCases: Array<{ name: string, check: (regex: RegExp) => void }> = [
       { name: 'be a RegExp', check: (regex: RegExp) => expect(regex).toBeInstanceOf(RegExp) },
-      { name: 'have global flag', check: (regex: RegExp) => expect(regex.flags).toContain('g') },
+      // the g flag makes test() remember its position: a second call on a valid email gave false
+      { name: 'have no flag', check: (regex: RegExp) => expect(regex.flags).toBe('') },
+      { name: 'give the same answer twice', check: (regex: RegExp) => expect([regex.test('a@b.co'), regex.test('a@b.co')]).toEqual([true, true]) },
     ]
 
     it.each(regexpTestCases)(
-      'should $name with global flag',
+      'should $name',
       ({ check }) => {
         check(REGEX_EMAIL)
       }
