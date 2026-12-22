@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
+import { DateTime, Settings } from 'luxon'
 import { FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT } from '../../ts/time/from-any-db-moment-to-sp-datetime-object.util.js'
 import { MockDateTime } from '../mocks/luxon-mock.js'
 import { NULL_DATE } from '../../ts/time/null-date.util.js'
@@ -58,6 +59,33 @@ describe(
           dbTz: 'UTC',
         })
         expect(result).toEqual(expected)
+      }
+    )
+  }
+)
+
+describe(
+  'FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT with luxon, in an app whose timezone is not the one of the database',
+  () => {
+    const { defaultZone } = Settings
+
+    beforeAll(() => {
+      Settings.defaultZone = 'Europe/Paris'
+    })
+
+    afterAll(() => {
+      Settings.defaultZone = defaultZone
+    })
+
+    it.each<{ name: string, from: string, dbTz: string, expected: AppSpDate }>([
+      { name: 'reads an ISO date in the database timezone', from: '2024-03-15', dbTz: 'UTC', expected: { date: '2024-03-15 00:00:00.000', timezone_type: 3, timezone: 'UTC' } },
+      { name: 'reads an ISO datetime without offset in the database timezone', from: '2024-03-15T14:30:45', dbTz: 'America/New_York', expected: { date: '2024-03-15 14:30:45.000', timezone_type: 3, timezone: 'America/New_York' } },
+      { name: 'reads a SQL datetime in the database timezone', from: '2024-03-15 14:30:45', dbTz: 'UTC', expected: { date: '2024-03-15 14:30:45.000', timezone_type: 3, timezone: 'UTC' } },
+      { name: 'converts an ISO datetime with an offset to the database timezone', from: '2024-03-15T14:30:45+02:00', dbTz: 'UTC', expected: { date: '2024-03-15 12:30:45.000', timezone_type: 3, timezone: 'UTC' } },
+    ])(
+      '$name',
+      ({ from, dbTz, expected }) => {
+        expect(FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT({ DateTime, from, dbTz })).toEqual(expected)
       }
     )
   }

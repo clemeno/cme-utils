@@ -9,6 +9,7 @@ import { TO_NUMBER } from '../convert/to-number.util.js'
 
 /**
  * Converts a database moment (`DateTime`, `Date`, timestamp in ms, ISO or SQL string) into an `AppSpDate` in the database timezone.
+ * A string without an offset, ISO or SQL, is read in the database timezone.
  * * provide DateTime -> import { DateTime } from 'luxon'
  * @param _ - The conversion parameters
  * @param _.DateTime - The luxon `DateTime` class
@@ -18,6 +19,7 @@ import { TO_NUMBER } from '../convert/to-number.util.js'
  * @example
  * ```typescript
  * FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT({ DateTime, from: '2024-03-15 14:30:45', dbTz: 'UTC' }) // returns { date: '2024-03-15 14:30:45.000', timezone_type: 3, timezone: 'UTC' }
+ * FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT({ DateTime, from: '2024-03-15', dbTz: 'UTC' }) // returns { date: '2024-03-15 00:00:00.000', timezone_type: 3, timezone: 'UTC' }
  * FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT({ DateTime, from: '0000-01-01 00:00:00', dbTz: 'UTC' }) // returns null
  * FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT({ DateTime, from: 'not a date', dbTz: 'UTC' }) // returns null
  * ```
@@ -44,7 +46,7 @@ export function FROM_ANY_DB_MOMENT_TO_SP_DATETIME_OBJECT<TypeofDateTime = any, D
   } else if (from instanceof Date || IS_NUMERIC_AND_SAFE(from)) {
     m = fromMillis(TO_NUMBER(from), { zone: dbTz })
   } else if (IS_A_STRING_AND_NOT_EMPTY(from)) {
-    m = fromISO(from).setZone(dbTz)
+    m = fromISO(from, { zone: dbTz })
 
     if (!IS_ON((m as any)?.isValid)) {
       m = fromSQL(from, { zone: dbTz })
