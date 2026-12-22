@@ -23,6 +23,11 @@ describe(
       { name: 'new Map([["key","value"]])', input: new Map([['key', 'value']]), expected: false },
       { name: 'new Date()', input: new Date(), expected: false },
       { name: '{ a: 1 }', input: { a: 1 }, expected: false },
+      { name: 'true', input: true, expected: false },
+      { name: 'false', input: false, expected: false },
+      { name: '0n', input: 0n, expected: false },
+      { name: 'a function', input: () => 1, expected: false },
+      { name: 'a symbol', input: Symbol('a'), expected: false },
     ]
 
     it.each(testCases)(

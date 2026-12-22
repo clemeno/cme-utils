@@ -28,6 +28,8 @@ describe(
       { name: 'even numeric string "4"', input: '4', expected: false },
       { name: 'even numeric string "-2"', input: '-2', expected: false },
       { name: 'even numeric string "100"', input: '100', expected: false },
+      { name: 'decimal number 1.5', input: 1.5, expected: false },
+      { name: 'Infinity', input: Infinity, expected: false },
       { name: 'non-numeric string "hello"', input: 'hello', expected: false },
       { name: 'empty string', input: '', expected: false },
       { name: 'null', input: null, expected: false },

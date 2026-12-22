@@ -10,9 +10,11 @@ function IS_NOT_EMPTY (_: any): _ is any {
   const bSet = _ instanceof Set
   const bMap = _ instanceof Map
   const bDate = _ instanceof Date
+  const bNeverEmpty = ['boolean', 'bigint', 'function', 'symbol'].includes(typeof _)
   return (
     bNotNull && bNotUndefined && // IS_SET(_) &&
     (
+      bNeverEmpty ||
       (bNumber && !isNaN(_)) || // IS_A_NUMBER(_) ||
       (bString && (_ !== '')) || // IS_A_STRING_AND_NOT_EMPTY(_) ||
       (bArray && (_.length !== 0)) || // IS_AN_ARRAY_AND_NOT_EMPTY(_) ||
@@ -28,7 +30,7 @@ function IS_NOT_EMPTY (_: any): _ is any {
 /**
  * CHECK (is empty): `null`, `undefined`, `NaN`, an empty string, array, Set, Map or object, or an invalid Date
  * @param v - The value to check
- * @returns `true` when `v` is empty; numbers (even `0`), booleans and non-empty containers are not empty
+ * @returns `true` when `v` is empty; numbers and bigints (even `0`), booleans (even `false`), functions and non-empty containers are not empty
  * @example
  * ```typescript
  * IS_EMPTY(null) // returns true
@@ -36,6 +38,7 @@ function IS_NOT_EMPTY (_: any): _ is any {
  * IS_EMPTY([]) // returns true
  * IS_EMPTY({}) // returns true
  * IS_EMPTY(0) // returns false
+ * IS_EMPTY(false) // returns false
  * IS_EMPTY([0]) // returns false
  * IS_EMPTY({ a: 1 }) // returns false
  * ```

@@ -16,7 +16,8 @@ describe(
       }
     )
 
-    const truthyTestCases: Array<{ name: string, input: number | string | { a: number } | number[], expected: boolean }> = [
+    const truthyTestCases: Array<{ name: string, input: number | bigint | string | { a: number } | number[], expected: boolean }> = [
+      { name: 'bigint', input: 5n, expected: true },
       { name: 'positive number', input: 1, expected: true },
       { name: 'negative number', input: -1, expected: true },
       { name: 'non-zero number', input: 123, expected: true },

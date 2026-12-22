@@ -6,6 +6,7 @@ describe(
   () => {
     const nanTestCases: Array<{ name: string, input: Array<string | number> }> = [
       { name: 'empty array', input: [] },
+      { name: 'no numeric value', input: ['a', 'b'] },
     ]
 
     it.each(nanTestCases)(
@@ -26,6 +27,7 @@ describe(
       { name: 'mixed positive and negative numbers', input: [-3, 1, -1, 3, 0], expected: 0 },
       { name: 'string numeric values', input: ['1', '2', '3', '4'], expected: 2.5 },
       { name: 'mixed string and number values', input: [1, '2', 3, '4'], expected: 2.5 },
+      { name: 'non-numeric values, ignored', input: [5, 'a', 1, 2, 9], expected: 3.5 },
       { name: 'unsorted arrays', input: [5, 1, 9, 3, 7], expected: 5 },
       { name: 'very large numbers', input: [1000000, 5000000, 3000000], expected: 3000000 },
       { name: 'very small numbers', input: [0.000001, 0.000003, 0.000002], expected: 0.000002 },
