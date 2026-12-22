@@ -1,4 +1,4 @@
-import { TO_NUMBER } from '../convert/to-number.util.js'
+import { INIT_OPTI_TIME_NUMBER_SERIE_FUNCTION } from './init-opti-time-number-serie-function.util.js'
 
 /**
  * initialize a `Highcharts`/`Highstock` `Array<[number, number | null]>` data for an optimized (boost) time serie
@@ -7,7 +7,7 @@ import { TO_NUMBER } from '../convert/to-number.util.js'
  * @param _.mFrom - The luxon DateTime of the first point
  * @param _.mTo - The luxon DateTime of the last possible point (inclusive)
  * @param _.step - The luxon duration between two points
- * @returns A promise of `[timestamp in ms, null]` points, one per step from `mFrom` to `mTo` (empty when `mFrom` is after `mTo`)
+ * @returns A promise of `[timestamp in ms, null]` points, one per step from `mFrom` to `mTo` (empty when `mFrom` is after `mTo`); it rejects when the step does not move forward
  * @example
  * ```typescript
  * const mFrom = DateTime.fromISO('2022-01-01T00:00:00Z')
@@ -22,13 +22,7 @@ export async function INIT_OPTI_TIME_NUMBER_AVG_SERIE_FUNCTION<DateTime = any, D
   mTo: DateTime
   step: DurationObjectUnits
 }): Promise<Array<[number, number | null]>> {
-  const { mFrom, mTo, step } = _
+  const pointList = await INIT_OPTI_TIME_NUMBER_SERIE_FUNCTION(_)
 
-  const pointList: Array<[number, number | null]> = []
-
-  for (let mStep: any = mFrom; TO_NUMBER(mStep) <= TO_NUMBER(mTo); mStep = mStep.plus(step)) {
-    pointList.push([TO_NUMBER(mStep), null])
-  }
-
-  return pointList
+  return pointList.map(([timestamp]) => [timestamp, null])
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { DateTime } from 'luxon'
 import { INIT_TIME_NUMBER_SERIE_FUNCTION } from '../../ts/chart/init-time-number-serie-function.util.js'
 import { mockDateTime } from '../mocks/luxon-mock.js'
 
@@ -60,6 +61,16 @@ describe(
         })
 
         expect(result).toEqual(expected)
+      }
+    )
+
+    it(
+      'names monthly points from January 31 after the last day of each month',
+      async () => {
+        const zone = 'Europe/Paris'
+        const pointList = await INIT_TIME_NUMBER_SERIE_FUNCTION({ mFrom: DateTime.fromISO('2024-01-31', { zone }), mTo: DateTime.fromISO('2024-04-30', { zone }), step: { months: 1 }, toTz: zone, toFormat: 'yyyy-MM-dd' })
+
+        expect(pointList).toEqual([{ name: '2024-01-31', y: 0 }, { name: '2024-02-29', y: 0 }, { name: '2024-03-31', y: 0 }, { name: '2024-04-30', y: 0 }])
       }
     )
   }
