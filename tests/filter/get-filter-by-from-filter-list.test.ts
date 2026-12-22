@@ -90,6 +90,34 @@ describe(
         expected: {},
       },
       {
+        name: 'group filters whose column is named after an Object property',
+        input: {
+          filterList: [
+            new AppFilter({ column: 'constructor', operator: '=', value: 'a' }),
+            new AppFilter({ column: 'constructor', operator: '=', value: 'b' }),
+          ],
+        },
+        expected: {
+          constructor: [
+            new AppFilter({ column: 'constructor', operator: '=', value: 'a' }),
+            new AppFilter({ column: 'constructor', operator: '=', value: 'b' }),
+          ] as any,
+        },
+      },
+      {
+        name: 'keep only letters, digits, _ and . of a column name',
+        input: {
+          filterList: [
+            new AppFilter({ column: '(select u.pass_1 from users)', operator: '=', value: 'x' }),
+          ],
+        },
+        expected: {
+          'selectu.pass_1fromusers': [
+            new AppFilter({ column: '(select u.pass_1 from users)', operator: '=', value: 'x' }),
+          ],
+        },
+      },
+      {
         name: 'handle array filters',
         input: {
           filterList: [
