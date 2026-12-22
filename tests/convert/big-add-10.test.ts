@@ -14,6 +14,8 @@ describe(
       { name: 'large addition', x: '999999999999999999', y: '1', expected: '1000000000000000000' },
       { name: 'numeric inputs', x: 10, y: 20, expected: '30' },
       { name: '0 + 1', x: '0', y: '1', expected: '1' },
+      { name: 'an addend that is not made of digits → empty string', x: 'abc', y: '1', expected: '' },
+      { name: 'a negative addend → empty string', x: 5, y: -1, expected: '' },
       { name: '50 + 50', x: '50', y: '50', expected: '100' },
     ]
 
