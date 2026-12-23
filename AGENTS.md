@@ -12,7 +12,7 @@ bun test tests/array/array-sum.test.ts   # one test file
 
 ## Architecture
 
-- `ts/` — TypeScript source (the only place to edit, besides `cjs/`)
+- `ts/` — TypeScript source (edit here, never in `m/`)
 - `m/` — Build output (auto-generated ESM, never edit manually)
 - `cjs/` — Hand-kept CommonJS copy of the ESLint plugin (`max-return-statements-per-function`) for CJS users; change it together with `ts/max-return-statements-per-function.*.ts`
 - `tests/` — Bun test files, mirroring the `ts/` folder structure
@@ -85,4 +85,4 @@ Default role strings (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-fo
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and one `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` and `docs/adr/` live at the repo root, each created when the first term or decision is recorded. See `docs/agents/domain.md`.

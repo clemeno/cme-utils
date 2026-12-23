@@ -36,7 +36,7 @@ Rules:
 - Max **1 `return` statement** per function (throwing is allowed for the error path)
 - Explicit return type on every named export
 - Prefer `unknown` with type guards over `any`
-- Named `function` declaration for public exports; arrow functions only for anonymous callbacks
+- Named `function` declaration for public exports; arrow functions only for anonymous callbacks and for a const typed with a function type (`export const MY_VALIDATOR: AppValidatorFn = control => { ... }`)
 
 ## 3. JSDoc (required on every export)
 
